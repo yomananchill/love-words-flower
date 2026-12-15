@@ -53,7 +53,7 @@ export default function CameraController({ cam, uniforms, free }) {
       enableDamping
       dampingFactor={0.06}
       autoRotate={free}
-      autoRotateSpeed={0.35}
+      autoRotateSpeed={2} // one full turn every 30 s; original was 0.35
       minDistance={2.5}
       maxDistance={30}
       maxPolarAngle={Math.PI / 2 - 0.04}
