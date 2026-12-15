@@ -27,7 +27,7 @@ export default function App() {
   }, [])
 
   return (
-    <Canvas dpr={[1, 2]} gl={{ antialias: false, powerPreference: 'high-performance' }} camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}>
+    <Canvas dpr={[1, 1.25]} gl={{ antialias: false, powerPreference: 'high-performance' }} camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}>
       {data && <Experience key={playId} atlas={data.atlas} flower={data.flower} playId={playId} />}
     </Canvas>
   )

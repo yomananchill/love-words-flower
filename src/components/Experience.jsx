@@ -69,7 +69,7 @@ export default function Experience({ atlas, flower, playId }) {
       <ParticleSystem uniforms={uniforms} />
       <ReflectiveFloor />
       <CameraController cam={cam} uniforms={uniforms} free={free} />
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={2}>
         <Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.2} intensity={0.35} radius={0.6} />
         <Vignette eskil={false} offset={0.3} darkness={0.6} />
       </EffectComposer>
