@@ -23,8 +23,18 @@ export default function CameraController({ cam, uniforms, free }) {
 
   const view = useMemo(() => new URLSearchParams(window.location.search).get('view')?.split(',').map(Number), [])
 
+  const settled = useRef(false)
   useFrame(() => {
-    if (free) return
+    if (free) {
+      // once free, glide the orbit centre from the stem base up to the bloom, so zoom and orbit work around the flower itself
+      if (!settled.current && controls.current) {
+        curve.getPoint(1, tmp)
+        tmp.y += 0.5
+        controls.current.target.lerp(tmp, 0.04)
+        if (controls.current.target.distanceTo(tmp) < 0.01) settled.current = true
+      }
+      return
+    }
     if (view) Object.assign(cam, { radius: view[0], az: view[1], el: view[2], ty: view[3], follow: 0 })
     // follow the bud as the stem lifts it; keep the whole sculpture in frame on any aspect
     curve.getPoint(uniforms.uGrow.value, tmp)
@@ -57,7 +67,6 @@ export default function CameraController({ cam, uniforms, free }) {
       enableDamping
       dampingFactor={0.06}
       autoRotate={free && auto}
-      zoomToCursor
       onStart={() => {
         clearTimeout(resume.current)
         setAuto(false)
@@ -67,10 +76,9 @@ export default function CameraController({ cam, uniforms, free }) {
         resume.current = setTimeout(() => setAuto(true), 4000)
       }}
       autoRotateSpeed={2} // one full turn every 30 s; original was 0.35
-      minDistance={2.5}
+      minDistance={0.6}
       maxDistance={30}
       maxPolarAngle={Math.PI / 2 - 0.04}
-      enablePan={false}
     />
   )
 }
