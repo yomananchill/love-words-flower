@@ -3,3 +3,4 @@ dist
 dist-single
 fontsrc
 .gstack/
+__pycache__
