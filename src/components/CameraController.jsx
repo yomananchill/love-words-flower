@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -13,6 +13,10 @@ const DEG = Math.PI / 180
 export default function CameraController({ cam, uniforms, free }) {
   const { camera, size } = useThree()
   const controls = useRef()
+  // auto-rotation pauses while the user drags or zooms, and resumes 4 s after they stop
+  const [auto, setAuto] = useState(true)
+  const resume = useRef()
+  useEffect(() => () => clearTimeout(resume.current), [])
   const target = useRef(new THREE.Vector3(0, 1, 0))
   const curve = useMemo(() => new THREE.CubicBezierCurve3(STEM.P0, STEM.P1, STEM.P2, STEM.P3), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
@@ -52,7 +56,16 @@ export default function CameraController({ cam, uniforms, free }) {
       enabled={free}
       enableDamping
       dampingFactor={0.06}
-      autoRotate={free}
+      autoRotate={free && auto}
+      zoomToCursor
+      onStart={() => {
+        clearTimeout(resume.current)
+        setAuto(false)
+      }}
+      onEnd={() => {
+        clearTimeout(resume.current)
+        resume.current = setTimeout(() => setAuto(true), 4000)
+      }}
       autoRotateSpeed={2} // one full turn every 30 s; original was 0.35
       minDistance={2.5}
       maxDistance={30}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
 import languages from './utils/languageData.json'
 import { loadFonts } from './utils/fonts'
 import { buildAtlas } from './utils/textAtlas'
@@ -11,6 +12,8 @@ import Experience from './components/Experience'
 export default function App() {
   const [data, setData] = useState(null)
   const [playId, setPlayId] = useState(0)
+  // resolution follows the measured frame rate: 0.75x on slow devices, up to 1.25x on fast ones
+  const [dpr, setDpr] = useState(1)
 
   useEffect(() => {
     loadFonts().then((stacks) => {
@@ -27,7 +30,8 @@ export default function App() {
   }, [])
 
   return (
-    <Canvas dpr={[1, 1.25]} gl={{ antialias: false, powerPreference: 'high-performance' }} camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}>
+    <Canvas dpr={dpr} gl={{ antialias: false, powerPreference: 'high-performance' }} camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}>
+      <PerformanceMonitor onChange={({ factor }) => setDpr(0.75 + Math.round(factor * 2) / 4)} />
       {data && <Experience key={playId} atlas={data.atlas} flower={data.flower} playId={playId} />}
     </Canvas>
   )
